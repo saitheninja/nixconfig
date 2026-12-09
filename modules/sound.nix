@@ -17,6 +17,45 @@
 
     security.rtkit.enable = true;
 
+    # See https://github.com/musnix/musnix
+    # Grant real-time priority and unlimited memory locking to the audio group.
+    security.pam.loginLimits = [
+      # Do not move RAM to swap. Swap is stored on disk, so it is slow.
+      {
+        domain = "@audio";
+        type = "-";
+        item = "memlock";
+        # WARN If "unlimited", system may lock up if RAM is filled. Cap locked memory instead of unlimited.
+        # value = "unlimited";
+        value = "8388608"; # 8 GB, in KB.
+        # value = "16777216"; # 16 GB, in KB.
+      }
+      # Let audio threads bypass normal CPU scheduling, so audio processing happens immediately.
+      {
+        domain = "@audio";
+        type = "-";
+        item = "rtprio";
+        # WARN Set to 95 to keep critical kernel threads (like USB or disk controllers) above audio apps.
+        # value = "99";
+        value = "95";
+      }
+      # Raise the limit on how many files, sockets, and audio streams a single process can open at once.
+      # Prevents apps from crashing with "Too many open files" errors.
+      # {
+      #   domain = "@audio";
+      #   type = "soft";
+      #   item = "nofile";
+      #   value = "4096";
+      #   value = "99999";
+      # }
+      # {
+      #   domain = "@audio";
+      #   type = "hard";
+      #   item = "nofile";
+      #   value = "99999";
+      # }
+    ];
+
     services.pipewire = {
       enable = true;
 

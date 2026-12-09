@@ -24,6 +24,10 @@
         "uinput" # kanata keyboard remaps
         "wheel" # allow `sudo`
         "wireshark"
+
+        # For audio. Makes guitarix work.
+        "audio"
+        # "realtime"
       ];
 
       # packages = with pkgs; [ ]; # user specific packages
